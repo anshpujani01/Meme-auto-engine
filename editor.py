@@ -1,0 +1,49 @@
+
+import os
+import json
+import subprocess
+
+INPUT_FILE = "candidates.json"
+OUTPUT_DIR = "output"
+
+os.makedirs(OUTPUT_DIR, exist_ok=True)
+
+def edit_video(video_url, index):
+    output_file = f"{OUTPUT_DIR}/meme_{index}.mp4"
+
+    command = [
+        "yt-dlp",
+        "-f", "mp4/best",
+        "--download-sections", "*0-30",
+        "--force-keyframes-at-cuts",
+        "-o", output_file,
+        video_url
+    ]
+
+    try:
+        subprocess.run(command, check=True)
+
+        print(f"Video saved: {output_file}")
+
+    except Exception as error:
+        print(f"Editing failed: {error}")
+
+
+def main():
+    if not os.path.exists(INPUT_FILE):
+        print("candidates.json not found")
+        return
+
+    with open(INPUT_FILE, "r") as file:
+        videos = json.load(file)
+
+    for index, video in enumerate(videos[:5], start=1):
+        url = video.get("url")
+
+        if url:
+            edit_video(url, index)
+
+
+if __name__ == "__main__":
+    main()
+  
