@@ -1,0 +1,57 @@
+
+name: Meme Automation Engine
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */6 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  meme-engine:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Collect video candidates
+        run: python collector.py
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+      - name: Create sample meme video
+        run: python editor.py
+
+      - name: Save candidates
+        run: |
+          git config user.name "Meme Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add candidates.json
+          if git diff --cached --quiet; then
+            echo "No candidate changes"
+          else
+            git commit -m "Update video candidates"
+            git push
+          fi
+
+      - name: Upload sample video
+        uses: actions/upload-artifact@v4
+        with:
+          name: sample-meme-video
+          path: meme.mp4
+          retention-days: 3
+          
