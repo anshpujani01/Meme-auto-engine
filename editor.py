@@ -8,12 +8,14 @@ OUTPUT_DIR = "output"
 
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
+
 def edit_video(video_url, index):
     output_file = f"{OUTPUT_DIR}/meme_{index}.mp4"
 
     command = [
         "yt-dlp",
-        "-f", "mp4/best",
+        "--no-playlist",
+        "-f", "best",
         "--download-sections", "*0-30",
         "--force-keyframes-at-cuts",
         "-o", output_file,
@@ -21,12 +23,11 @@ def edit_video(video_url, index):
     ]
 
     try:
-        subprocess.run(command, check=True)
-
-        print(f"Video saved: {output_file}")
+        subprocess.run(command, check=True, timeout=300)
+        print(f"Downloaded: {output_file}")
 
     except Exception as error:
-        print(f"Editing failed: {error}")
+        print(f"Failed: {error}")
 
 
 def main():
@@ -34,11 +35,11 @@ def main():
         print("candidates.json not found")
         return
 
-    with open(INPUT_FILE, "r") as file:
+    with open(INPUT_FILE, "r", encoding="utf-8") as file:
         videos = json.load(file)
 
     for index, video in enumerate(videos[:5], start=1):
-        url = video.get("url")
+        url = video.get("video_url")
 
         if url:
             edit_video(url, index)
@@ -46,4 +47,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-  
+    
